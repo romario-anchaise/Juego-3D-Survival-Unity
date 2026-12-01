@@ -26,6 +26,7 @@ public class SurvivorCursor : MonoBehaviour
     }
     void Update()
     {
+        if (Time.timeScale == 0) return;
 #if UNITY_WEBGL && !UNITY_EDITOR
         // Escape releases the browser pointer even when it also closes a note.
         if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)

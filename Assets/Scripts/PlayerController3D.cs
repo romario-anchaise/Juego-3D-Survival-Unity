@@ -68,6 +68,7 @@ public class PlayerController3D : MonoBehaviour
         originalShadowModes = new ShadowCastingMode[characterRenderers.Length];
         for (int i = 0; i < characterRenderers.Length; i++)
             originalShadowModes[i] = characterRenderers[i].shadowCastingMode;
+        SetFirstPerson(true);
     }
 
     void Start()

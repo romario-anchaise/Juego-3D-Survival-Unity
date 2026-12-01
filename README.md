@@ -1,232 +1,97 @@
-# Juego 3D Survival — Unity
+# El bosque te llama
 
-Proyecto de Unity con una mini casa amueblada, terreno con cerros, pasto 3D,
-arboles y ambiente nocturno de terror.
+No mires al vigilante: explora un caserío aislado en la oscuridad, reúne las pistas del taller abandonado y escapa antes de que el bosque reclame lo suyo.
 
-## Abrir el proyecto
+> **▶ Jugar en el navegador (itch.io): [Enlace pendiente de publicar]**
 
-1. Clona este repositorio y agregalo a Unity Hub como proyecto existente.
-2. Usa **Unity 6000.3.22f1**, con **Universal Render Pipeline (URP)**.
-3. Espera a que Unity instale las dependencias de `Packages/manifest.json`.
-4. Importa los paquetes externos indicados abajo, conservando sus
-   carpetas originales.
-5. Abre `Assets/Scenes/SampleScene.unity`.
+## Capturas de pantalla
 
-## Dependencias de Asset Store
+Galería preparada para cuatro capturas de `SampleScene` en primera persona a 1920 × 1080.
 
-Estos paquetes **no se incluyen en el repositorio publico**. Cada colaborador
-debe obtenerlos e importarlos desde su cuenta de Unity, conforme a sus licencias.
+| Sendero nocturno | Interior de la casa |
+| --- | --- |
+| *Atmósfera nocturna y linterna* <!-- ![Sendero nocturno iluminado con la linterna](docs/screenshots/01_sendero_nocturno.png) --> | *Exploración e iluminación interior* <!-- ![Interior iluminado de una casa del caserío](docs/screenshots/02_interior_casa.png) --> |
+| **Taller y pistas** | **El Vigilante en el bosque** |
+| *Taller abandonado y recolección* <!-- ![Banco del taller abandonado y objeto para recoger](docs/screenshots/03_taller_pistas.png) --> | *Encuentro entre los árboles* <!-- ![El Vigilante entre los árboles](docs/screenshots/04_vigilante_bosque.png) --> |
 
-| Paquete | Version utilizada | Carpeta esperada |
+## Cómo jugar sin Unity
+
+### Opción A — Navegador (WebGL)
+
+Cuando se publique el enlace, abre la página de itch.io y pulsa **Run Game**. Juega en Chrome, Edge o Brave con aceleración por hardware activada. Usa audífonos y pantalla completa para distinguir de dónde vienen los sonidos.
+
+### Opción B — Windows (sin instalar)
+
+1. Descarga `Presentation_Package.zip` cuando esté disponible y extrae todo su contenido.
+2. Abre `Build_Final/` y ejecuta `ElBosqueTeLlama.exe`.
+3. Pulsa **Entrar al caserío**. Mantén el ejecutable junto a `ElBosqueTeLlama_Data/` y las bibliotecas incluidas.
+
+**Requisitos mínimos de referencia.** Windows 10 u 11 x64, 8 GB de RAM, GPU compatible con DirectX 11 o 12, teclado y mouse. El arranque de la compilación se verificó con DirectX 12.
+
+| Control | Acción |
+| --- | --- |
+| WASD | Moverse |
+| Mouse | Mirar |
+| Shift | Correr |
+| Espacio | Saltar |
+| E | Interactuar, recoger objetos, leer notas o usar el portón |
+| F | Encender o guardar la linterna tras recogerla |
+| V | Alternar entre primera y tercera persona |
+| Esc | Cerrar una nota o liberar el cursor |
+
+## Stack técnico
+
+| Sistema | Implementación |
+| --- | --- |
+| Motor y renderizado | **Unity 6000.3.22f1**, **Universal Render Pipeline (URP)** y un `Global Volume` con ajuste de color, viñeta y bloom. |
+| Jugador e interacción | Primera persona por defecto con `PlayerController3D`, Cinemachine y el Input System. Tercera persona opcional con **V**. Mira al objeto para que aparezca la indicación de interacción. |
+| IA y navegación | El Vigilante usa `NavMeshAgent` sobre una `NavMeshSurface` horneada. Acecha tras un árbol, se retira si el jugador se acerca y puede perseguirlo en el tramo del portón. La animación de marcha se mezcla según la velocidad del agente. |
+| Shaders y materiales | `BloodWall` es un shader HLSL de URP. Las manchas también usan `SG_ManchaSangre` en Shader Graph. El papel de las notas tiene su propio shader, `Survival/Notes/AgedPaper`. |
+| Audio | `Sonido_Narrativo` reúne las fuentes 3D, la atenuación por distancia y los efectos ligados a eventos del caserío. |
+| Rendimiento | En la prueba de sombras con Unity Profiler, la mediana pasó de 3 236,5 a 2 792 llamadas de dibujo (**−13,7 %**). El microbenchmark de CPU registró **0 B de GC Alloc** en la operación aislada. La captura por frame incluye otras asignaciones. |
+
+Para editar el proyecto, abre `Assets/Scenes/SampleScene.unity` e importa las dependencias de la siguiente sección conservando sus archivos `.meta`. En **Tools → El bosque te llama** están los comandos de compilación para Windows x64 y WebGL. Activa el perfil de la plataforma correspondiente antes de compilar.
+
+## Créditos y licencias
+
+### Equipo de desarrollo
+
+- **Jorge Daniel Ortecho Serrano** — Programación de mecánicas, interacción e inventario, IA con NavMesh, optimización y compilación.
+- **Guedson Romario Quispe Anchaise** — Diseño de niveles, ambientación nocturna, iluminación URP, shaders y narrativa sonora.
+
+### Assets de terceros
+
+| Recurso | Autor o editor | Licencia y condiciones |
 | --- | --- | --- |
-| [House Interior - Free, de nappin](https://assetstore.unity.com/packages/3d/props/interior/house-interior-free-258782) | 2.0.0 | `Assets/nappin/HouseInteriorPack` |
-| [Low Poly Environment - Nature Free, de Polytope Studio](https://assetstore.unity.com/packages/3d/environments/low-poly-environment-nature-free-lowpoly-medieval-fantasy-series-187052) | 1.1.2 | `Assets/Polytope Studio/Lowpoly_Environments` |
-| [Low Poly - Apocalyptic Survivor/Assassin Character, de Shady_3d](https://assetstore.unity.com/packages/3d/characters/low-poly-apocalyptic-survivor-assassin-character-386630) | 1.0 | `Assets/Shady_3d` |
-| [First Person + Third Person - Character Controllers, de Unity](https://assetstore.unity.com/packages/3d/characters/first-person-third-person-character-controllers-196526) | Consultar version en My Assets | `Assets/Starter Assets` |
-| [AllSky Free - 10 Sky / Skybox Set](https://assetstore.unity.com/packages/2d/textures-materials/sky/allsky-free-10-sky-skybox-set-146014) | Consultar version en My Assets | `Assets/AllSkyFree` |
-| [Free Scavenger](https://assetstore.unity.com/packages/3d/characters/humanoids/humans/free-scavenger-261065) | Consultar version en My Assets | `Assets/Homeless_people/Free_Scavenger` |
+| [House Interior - Free](https://assetstore.unity.com/packages/3d/props/interior/house-interior-free-258782) | nappin | EULA estándar de Unity Asset Store |
+| [Low Poly Environment - Nature Free](https://assetstore.unity.com/packages/3d/environments/low-poly-environment-nature-free-lowpoly-medieval-fantasy-series-187052) | Polytope Studio | EULA estándar de Unity Asset Store |
+| [Low Poly - Apocalyptic Survivor/Assassin Character](https://assetstore.unity.com/packages/3d/characters/creatures/low-poly-apocalyptic-survivor-assassin-character-386630) | Shady_3d | EULA de la ficha de Unity Asset Store |
+| [Free Scavenger](https://assetstore.unity.com/packages/3d/characters/humanoids/humans/free-scavenger-261065) | Paul N. | EULA estándar de Unity Asset Store |
+| [Starter Assets — First Person + Third Person](https://assetstore.unity.com/packages/3d/characters/first-person-third-person-character-controllers-196526) | Unity Technologies | EULA no estándar indicada en la ficha |
+| [AllSky Free](https://assetstore.unity.com/packages/2d/textures-materials/sky/allsky-free-10-sky-skybox-set-146014) | rpgwhitelock | EULA estándar de Unity Asset Store |
+| [Blood Decals — 3 Free Realistic PBR Decals](https://www.fab.com/listings/a4ffffd4-faa8-4e50-9ccd-278f1e7ec45c) | Weasel Whistle | Licencia asociada a la adquisición en Fab. Consulta tu biblioteca para comprobar la modalidad. |
+| [Low Poly Garage Props — Free Sample](https://amano007.itch.io/low-poly-garage-props-free-sample) | Amano007 | Uso personal y comercial. Prohíbe redistribuir o revender los assets sueltos. [Licencia](Assets/ThirdParty/GarageProps/LICENSE.txt) |
+| [Sackhead Killer / BagMan](https://arediuspsx.itch.io/sackhead-killer) | Aredius (Daniel Arias) | Uso en videojuegos con atribución. Prohíbe redistribuir el asset. El autor solicita que se le comunique su uso. [Licencia](Assets/ThirdParty/BagMan/License%20%28READ%29.txt) |
+| [Little Wood Signpost](https://www.cgtrader.com/free-3d-models/exterior/street-exterior/little-wood-signpost) | GetDeadEntertainment | CGTrader Royalty Free License (no AI) |
+| [Post Apocalyptic Wastelands](https://opengameart.org/node/79273) | SubspaceAudio / Juhani Junkala | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| [Help Me!](https://ggbot.itch.io/helpme-font) | GGBotNet | [SIL Open Font License 1.1](Assets/FearMansion/Fonts/HelpMe/License.txt) |
+| [Caveat](https://github.com/googlefonts/caveat) | Caveat Project Authors | [SIL Open Font License 1.1](Assets/FearMansion/NotaDormitorio/CREDITS.txt) |
+| [Paper001](https://ambientcg.com/view?id=Paper001) | ambientCG | CC0 1.0 |
+| [Lantern](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/Lantern) | Microsoft / sbtron | [CC0 1.0](Assets/FearMansion/Iluminacion/KhronosLantern/CREDITS.txt) |
+| [Lightbulb LED](https://polyhaven.com/a/lightbulb_led) | Josh Dean / Poly Haven | [CC0](Assets/FearMansion/Iluminacion/FocoDomestico/CREDITOS.md) |
+| [Painted Wooden Chair 02](https://polyhaven.com/a/painted_wooden_chair_02) | Kirill Sannikov / Poly Haven | [CC0](Assets/FearMansion/AmbienteTerror/SillaMadera/CREDITOS.txt) |
+| [Low Poly Dead Body Covered](https://sketchfab.com/3d-models/low-poly-dead-body-covered-game-ready-1e6ae13f6c2e46429eaca4d22d8bdbaa) | -Arthur- | [CC BY](Assets/FearMansion/AmbienteTerror/CuerpoCubierto/CREDITOS.txt) |
+| [Rusty Roof House](https://sketchfab.com/3d-models/rusty-roof-house-3d-model-free-2bc2a0e65d074ed587d9a67b53ec95a8) | iGauravRajput | [CC BY 4.0](Assets/FearMansion/Caserio/Creditos_Cabana.txt) |
+| [Old Tree With Vine](Assets/FearMansion/ArbolesRetorcidos/Creditos.txt) | iGauravRajput | CC BY |
+| [A Forest (3) with a Road at Night for Game](Assets/FearMansion/Bosque/Creditos_Bosque.txt) | dasy444 | CC BY |
+| [Stone Rock (part11)](https://sketchfab.com/3d-models/stone-rockpart11-a2acbcb6b767467483459be6ccaa4534) | YN14R | [CC BY 4.0](Assets/FearMansion/Rocas/Creditos_Roca.txt) |
 
-Para Free Scavenger, selecciona los tres materiales de su carpeta `Materials`
-y usa **Edit > Rendering > Materials > Convert Selected Built-in Materials to
-Current SRP** para convertirlos a URP. Esta conversion local evita el color rosa;
-los materiales del paquete no se distribuyen en Git.
+Las [atribuciones completas de audio](Assets/Audio/Horror/CREDITOS.md) recogen las voces, la radio, las pisadas y otros efectos CC0.
 
-Hasta importar estos paquetes, los muebles y arboles pueden mostrar referencias
-de mallas o texturas faltantes. Las carpetas originales y sus `.meta` se excluyen
-de Git; conserva los `.meta` que vienen con cada paquete al importarlo.
+**Importación de dependencias para editar en Unity.** Descarga los paquetes de Asset Store desde **My Assets** e impórtalos en sus carpetas originales. En Free Scavenger, convierte los tres materiales de `Materials` al SRP actual desde **Edit → Rendering → Materials**. Importa `blooddecals_v10.unitypackage` en `Assets/BloodDecals/`. Copia los FBX y las texturas de `Models/FBX` en `Assets/ThirdParty/GarageProps/`. Para el Vigilante, coloca `BagMan_Mesh_Tpose.fbx`, `BagMan_Idle.fbx`, `BagMan_Walk.fbx`, `BagMan_Run.fbx` y `PSX_BagMan_TEXTURES.png` en `Assets/ThirdParty/BagMan/`. Conserva los archivos `.meta` originales o los que ya estén versionados para mantener las referencias de la escena.
 
-Las piezas propias incluyen referencias a estos recursos externos. No se
-redistribuyen sus modelos ni texturas, ni se otorga una licencia sobre ellos.
+## Estado del proyecto
 
-## Blood Decals (Fab)
-
-Para que aparezcan las texturas de sangre de la casa, descarga
-`blooddecals_v10.unitypackage` desde
-[Blood Decals - 3 Free Realistic PBR Decals](https://www.fab.com/listings/a4ffffd4-faa8-4e50-9ccd-278f1e7ec45c)
-e impórtalo en Unity. Conserva la carpeta `Assets/BloodDecals` y sus archivos
-`.meta` originales para que los materiales encuentren las texturas.
-
-## Contenido propio
-
-### Objetos del taller: dependencia local
-
-El taller usa **Low Poly Garage Props - FREE SAMPLE 1.1.2**, de Amano007.
-Cada colaborador debe obtener el paquete por su cuenta. Del ZIP, copia los
-archivos de `Models/FBX` (los 25 FBX y las dos texturas PNG) directamente a
-`Assets/ThirdParty/GarageProps`, conservando los `.meta` del repositorio.
-Los materiales URP y las posiciones ya estan configurados en SampleScene.
-La licencia permite usarlos en el juego, pero prohibe redistribuir los recursos
-sueltos; por eso los FBX y PNG se excluyen de Git. Consulta el `LICENSE.txt`
-de esa carpeta. Por ahora son objetos de ambientacion, sin recogida interactiva.
-
-`Taller_Abandonado/Historia_Ambiental` contiene marcas de conteo, un simbolo
-repetido dentro y fuera, aceite, sangre seca, un trapo y telaranas discretas.
-La lampara del banco reutiliza `OldBulbFlicker` con intervalos de 14-27 segundos;
-la luz general permanece encendida para mantener legible el espacio.
-La entrada usa un aplique metalico con iluminacion gris verdosa dirigida al
-umbral y al camino. El interior tiene menos luz general y sombras en el banco.
-
-Las marcas del culto estan en `Taller_Abandonado/Marcas_Culto`: un pentagrama
-interrumpido en la pared y otro parcialmente tapado por cajas, mas un emblema
-de circulo abierto y tres trazos descendentes en el tablero y la entrada.
-Son mascaras procedurales propias del shader `BloodWall`, con pigmento seco
-e irregular; no requieren texturas ni paquetes externos. El parametro
-`Marca del culto` queda en 0 para conservar las manchas anteriores.
-Los prefabs reutilizables estan en `Assets/FearMansion/AmbienteTerror/Taller`.
-
-La llave inglesa del banco se recoge con E al acercarse y mirar hacia ella,
-en primera o tercera persona. `PlayerInventory.HasWorkshopTool` guarda la
-recogida durante la partida; se reinicia al comenzar de nuevo la escena.
-No puede recogerse a traves de paredes ni duplicarse. Aparece una confirmacion
-breve y la herramienta desaparece del banco. Los golpes provisionales se
-retiraron; su uso en una salida sigue pendiente.
-
-La nota del taller, parcialmente cubierta por la caja roja, se lee con E.
-El punto central debe apuntar al papel; la herramienta tambien exige apuntado
-directo. Ambos objetivos usan triggers ajustados a su tamano y comprueban
-distancia y obstaculos desde el jugador y la camara. La nota permanece abierta
-sin exigir mantener el punto sobre el papel mientras se lee.
-Su advertencia pide no mirar mucho tiempo al vigilante, no salir y no acercarse.
-Su primer cierre dispara `WorkshopWatcherEncounter`: falla la luz del banco,
-se oye un roce espacial y aparece un vigilante inmovil entre los arboles.
-Al verlo se reproduce una textura de tension breve; al apartar la mirada
-desaparece. Ocurre una sola vez por partida, sin girar la camara ni perseguir
-al jugador. Tambien desaparece si el jugador se acerca a 6 metros, aunque
-mantenga la mirada fija. Si nadie lo descubre en 45 segundos, se retira silenciosamente.
-Mientras se lee la nota, E no recoge la herramienta simultaneamente.
-Los dos WAV de este encuentro se han sintetizado para el proyecto.
-Un punto discreto centrado sirve de referencia visual en primera y tercera
-persona. Se oculta al leer notas, liberar el cursor o pausar el juego.
-
-El modelo **Sackhead Killer / BagMan** es de **Aredius (Daniel Arias)**.
-Cada colaborador debe obtenerlo desde
-https://arediuspsx.itch.io/sackhead-killer y copiar `BagMan_Mesh_Tpose.fbx`,
-`BagMan_Idle.fbx` y `PSX_BagMan_TEXTURES.png` a `Assets/ThirdParty/BagMan`,
-conservando los `.meta` del repositorio. Los originales se excluyen de Git
-porque su licencia no permite redistribuirlos; la licencia se conserva junto
-a ellos. El autor solicita que se le comunique el uso del personaje.
-
-- `Assets/Editor`: generadores de prefabs, terreno, casa, vegetacion y ambiente.
-- `Assets/FearMansion`: piezas de construccion, materiales URP y recursos generados.
-- `Assets/Scenes/SampleScene.unity`: escena principal.
-- `ProjectSettings` y `Packages`: configuracion reproducible del proyecto.
-
-Los comandos de edicion estan en **Tools > Fear Mansion**. No regeneres piezas
-sin revisar antes los cambios manuales de tu escena.
-
-## Estado de este punto de guardado
-
-La escena contiene la mini casa, un Terrain de 100 x 100 metros con cerros,
-28 arboles y un ambiente nocturno con niebla. El viajero (`Jugado_Viajero`) usa
-Free Scavenger con las animaciones humanoides de Starter Assets y el controlador
-propio existente. `PlayerController3D.characterAnimator` apunta al Animator del
-hijo `Scavenger Variant`; `PlayerAnimationEvents` reenvia los eventos de pasos
-y aterrizaje al controlador del padre. El superviviente anterior queda desactivado.
-La camara de tercera persona sigue el CameraTarget del viajero desde el hombro
-derecho, a 1.15 m de distancia. V alterna entre tercera y primera persona durante el
-juego, con el cursor capturado. La primera persona usa `Camara_PrimeraPersona`
-a 1.65 m del origen del jugador, con FOV 65 y sin mostrar el cuerpo; conserva
-su sombra. A/D permiten desplazarse lateralmente y S retroceder sin girar el
-cuerpo. Los cambios de vista son inmediatos para evitar atravesar el modelo.
-El cielo usa Night MoonBurst de AllSky Free, con una copia del material ajustada
-para la noche. Se conservan la niebla fria y las luces calidas de la casa.
-De AllSky Free solo se conservan las seis caras de Night MoonBurst y su material
-original, usado por la herramienta de atmosfera. Los otros cielos y demos se
-retiraron; al reimportar el paquete, seleccionar solo esos recursos.
-
-Controles: WASD para caminar, Shift para correr, Espacio para saltar y mouse para
-girar la camara. Escape libera el cursor; un clic en Game lo vuelve a capturar.
-
-El prefab reutilizable esta en `Assets/FearMansion/Personaje/Superviviente_TerceraPersona.prefab`.
-Necesita los paquetes de personaje y Starter Assets importados. La camara de
-seguimiento esta configurada en SampleScene.
-
-Las carpetas `Library`, `Temp`, `Logs`, `UserSettings` y las compilaciones
-se generan localmente y no forman parte del repositorio.
-
-## Caserio y primera casa
-
-### Linterna y ampliacion hacia el este
-
-La linterna se encuentra sobre la mesa de `Casa_del_Vecino`, la casa a la
-izquierda de la principal. Apunta con el punto central y pulsa E para recogerla.
-F permite sacarla/encenderla y apagarla/guardarla, en ambas vistas. No se puede
-usar antes de recogerla ni recoger dos veces; no consume bateria por ahora.
-Tras 18-32 segundos de uso puede sufrir un apagon completo de 0.8-1.3 segundos
-y recuperarse suavemente. La intensidad nominal del haz es 52.
-El modelo utiliza geometria y materiales propios, con animacion de sacar y guardar.
-
-`Ampliacion_Este` extiende el terreno 50 metros, con un sendero curvo de unos
-130 metros, bosque, rocas, tres faroles, una casa reutilizada y un porton
-provisional. Este porton reserva el lugar de una futura salida: aun no tiene
-interaccion ni final de partida. El sendero parte hacia el sur desde el taller.
-La iluminacion ambiental, niebla y vineta se ajustaron para distinguir mejor
-el terreno sin perder el ambiente nocturno. Las luces adicionales con sombras
-usan resoluciones limitadas para no saturar el atlas.
-
-SampleScene incluye dos terrenos conectados y un camino de tierra hasta un taller
-provisional. Cuatro faroles de madera con colisiones guian el recorrido.
-En el dormitorio, acercate a la nota del escritorio y pulsa E para leerla;
-E o Escape la cierran. El primer cierre reproduce dos pasos en el porche una vez
-por partida. La escena incorpora pertenencias junto a la cama y una marca exterior
-en el cristal. El enemigo y los objetos de escape siguen pendientes de implementar.
-
-Los faroles Khronos y Paper001 son CC0; Caveat incluye su licencia OFL.
-Los titulos de la nota usan Help Me 1.10, de GGBotNet, bajo SIL OFL 1.1.
-La fuente original y su licencia se incluyen en `Assets/FearMansion/Fonts/HelpMe`.
-El cuerpo mantiene Caveat y las indicaciones de teclas conservan su fuente legible.
-Los creditos estan en las carpetas Iluminacion/KhronosLantern y NotaDormitorio,
-dentro de Assets/FearMansion. La mochila y los pasos requieren los paquetes
-Free Scavenger y Starter Assets descritos arriba.
-
-## Audio narrativo y audifonos
-
-Post Apocalyptic Wastelands (SubspaceAudio / Juhani Junkala, CC0) sustituye el
-viento suave por una atmosfera oscura. Su nivel es bajo en exteriores, cae al
-18% dentro de casas y se atenúa durante el encuentro del taller. Se transmite
-en streaming y se repite con un fundido de cuatro segundos.
-El golpe breve conservado en Tension_Aparicion suena al primer instante en que
-el jugador mira al enemigo. Los créditos y la licencia están en
-`Assets/Audio/Horror/CREDITOS.md`.
-
-Seis focos LED domesticos de Poly Haven sustituyen o completan los puntos de luz
-de las tres casas iluminadas. Incluyen roseta, cable y portalamparas; usan
-materiales URP de 1K y emision limitada al globo. El foco del bano conserva
-el parpadeo, ahora espaciado entre 17 y 29 segundos.
-
-`Sonido_Narrativo` organiza la nueva capa de SampleScene:
-
-- Piano al descubrir el cuerpo cubierto, una vez por partida.
-- Voces en el bano al cerrar por primera vez la nota del dormitorio. Esperan
-  al menos cinco segundos y respetan la pausa del efecto musical anterior.
-- Fallo electrico sincronizado con la lampara del banco del taller, audible de
-  cerca y con un intervalo minimo de 23 segundos entre sonidos.
-- Crujido y movimiento leve de la puerta de la casa del extremo al entrar
-  y darle la espalda, una vez por partida.
-- Cuerdas graves al alcanzar la curva del camino este, una vez por partida.
-- Seis variantes de pisadas en hojas: ocasionalmente una pisada extra queda
-  detras del jugador cuando se detiene tras caminar en el exterior. Pausa de
-  40–65 segundos y maximo cuatro apariciones por partida.
-
-Las fuentes del entorno son mono con posicion 3D, caida de volumen por distancia
-y sin Doppler. Voces, puerta y electricidad usan un filtro para amortiguar el
-sonido tras paredes. Los dos acentos musicales conservan su estereo en 2D.
-Los nuevos eventos respetan las notas abiertas y la aparicion del taller;
-no sustituyen sus efectos anteriores. Esto usa audio espacial estandar de Unity,
-sin un complemento HRTF.
-
-Los originales, conversiones WAV y creditos CC0 estan en `Assets/Audio/Horror`.
-Las zonas interiores excluidas para las pisadas se ajustan en el componente
-`ForestFollowingSteps` si se mueven o agregan casas.
-
-## Senalizacion rural
-Little Wood Signpost, GetDeadEntertainment (CGTrader), modelo OBJ y texturas 1K.
-Fuente: https://www.cgtrader.com/free-3d-models/exterior/street-exterior/little-wood-signpost
-Tres avisos con colisiones situados fuera del sendero; las puntas indican el avance hacia la casa del extremo y el porton.
-
-
-
-## Version WebGL
-Instalar Web Build Support para Unity 6000.3.22f1. En Unity: Tools > El bosque te llama > Generar version WebGL. La salida se guarda en Builds/WebGL (excluida de Git) y el resultado en Builds/WebGL-result.txt. Se usa gzip con descompresion de respaldo para servidores estaticos.
-Cada cambio del juego requiere generar y publicar otra compilacion para actualizar la version del navegador; git push no publica el juego automaticamente. Para itch.io, comprimir el contenido de Builds/WebGL con index.html en la raiz del ZIP y subirlo como juego HTML. Probar mediante servidor HTTP, no abriendo index.html directamente.
+- **Terminado (v1.0).** Bucle jugable completo en primera persona. Incluye inicio, tres casas y un taller, recolección de linterna y llave inglesa, lectura de notas, encuentro con el Vigilante, escape por el portón y pantallas de victoria y derrota con reinicio. Compilaciones Windows x64 y WebGL generadas.
+- **Fuera del alcance de v1.0.** Más capítulos narrativos, batería recargable para la linterna, soporte para mando y localización al inglés.
 
