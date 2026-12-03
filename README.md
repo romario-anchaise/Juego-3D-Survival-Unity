@@ -2,23 +2,24 @@
 
 No mires al vigilante: explora un caserío aislado en la oscuridad, reúne las pistas del taller abandonado y escapa antes de que el bosque reclame lo suyo.
 
-> **▶ Jugar en el navegador (itch.io): [Enlace pendiente de publicar]**
+> **▶ Jugar en el navegador (itch.io): [El bosque te llama](https://jdaniel1909.itch.io/el-bosque-te-llama)**
 
 ## Capturas de pantalla
 
-Galería preparada para cuatro capturas de `SampleScene` en primera persona a 1920 × 1080.
+Escenas del juego en primera persona.
 
-| Sendero nocturno | Interior de la casa |
+| Sendero nocturno | Advertencia en la fachada |
 | --- | --- |
-| *Atmósfera nocturna y linterna* <!-- ![Sendero nocturno iluminado con la linterna](docs/screenshots/01_sendero_nocturno.png) --> | *Exploración e iluminación interior* <!-- ![Interior iluminado de una casa del caserío](docs/screenshots/02_interior_casa.png) --> |
-| **Taller y pistas** | **El Vigilante en el bosque** |
-| *Taller abandonado y recolección* <!-- ![Banco del taller abandonado y objeto para recoger](docs/screenshots/03_taller_pistas.png) --> | *Encuentro entre los árboles* <!-- ![El Vigilante entre los árboles](docs/screenshots/04_vigilante_bosque.png) --> |
+| ![Farol iluminando el sendero del caserío](docs/screenshots/01_sendero_nocturno.png) | ![Advertencia Fuera de aquí en la fachada](docs/screenshots/02_fachada_casa.png) |
+| **Pistas dentro de la casa** | **Encuentro junto al taller** |
+| ![La linterna revela huellas y muebles volcados](docs/screenshots/03_interior_casa.png) | ![El enemigo aparece frente al umbral del taller](docs/screenshots/04_encuentro_taller.png) |
+
 
 ## Cómo jugar sin Unity
 
 ### Opción A — Navegador (WebGL)
 
-Cuando se publique el enlace, abre la página de itch.io y pulsa **Run Game**. Juega en Chrome, Edge o Brave con aceleración por hardware activada. Usa audífonos y pantalla completa para distinguir de dónde vienen los sonidos.
+Abre la página de itch.io y pulsa **Run Game**. Juega en Chrome, Edge o Brave con aceleración por hardware activada. Usa audífonos y pantalla completa para distinguir de dónde vienen los sonidos.
 
 ### Opción B — Windows (sin instalar)
 
