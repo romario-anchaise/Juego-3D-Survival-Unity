@@ -3,6 +3,7 @@ using UnityEngine.InputSystem;
 using StarterAssets;
 using Unity.Cinemachine;
 using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 
 [DefaultExecutionOrder(-20)]
 [RequireComponent(typeof(CharacterController), typeof(StarterAssetsInputs))]
@@ -25,6 +26,20 @@ public class PlayerController3D : MonoBehaviour
     public Vector3 firstPersonEyeOffset = new Vector3(0, 1.65f, 0);
     public bool IsFirstPerson { get; private set; }
 
+    [Header("Sensación de movimiento en primera persona")]
+    [SerializeField, Min(0f)] float walkBobAmplitude = .018f;
+    [SerializeField, Min(0f)] float sprintBobAmplitude = .03f;
+    [SerializeField, Min(0f)] float lateralBobAmplitude = .009f;
+    [SerializeField, Min(0f)] float walkBobFrequency = 8f;
+    [SerializeField, Min(0f)] float sprintBobFrequency = 12f;
+    [SerializeField, Min(0f)] float landingDip = .045f;
+    [SerializeField, Min(.1f)] float bobSmoothing = 12f;
+    [SerializeField, Min(.1f)] float landingRecovery = 11f;
+
+    [Header("Visión durante sustos (primera persona)")]
+    [SerializeField, Min(.45f)] float scareVisionDuration = 1.45f;
+    [SerializeField, Range(0f, 1f)] float scareVisionStrength = 1f;
+
     public bool lockPointerOnStart = true;
     public float mouseSensitivity = .12f;
 
@@ -46,6 +61,17 @@ public class PlayerController3D : MonoBehaviour
     float yaw;
     float pitch = 8f;
     float turnVelocity;
+    float bobPhase;
+    float landingImpulse;
+    float scareVisionTime = -1f;
+    Vector3 headBobOffset;
+    GameObject scareVolumeObject;
+    Volume scareVolume;
+    VolumeProfile scareProfile;
+    DepthOfField scareDepthOfField;
+    ChromaticAberration scareChromaticAberration;
+    FilmGrain scareFilmGrain;
+    Vignette scareVignette;
     Vector3 lastMoveDirection;
 
     void Awake()
@@ -68,6 +94,7 @@ public class PlayerController3D : MonoBehaviour
         originalShadowModes = new ShadowCastingMode[characterRenderers.Length];
         for (int i = 0; i < characterRenderers.Length; i++)
             originalShadowModes[i] = characterRenderers[i].shadowCastingMode;
+        CreateScareVolume();
         SetFirstPerson(true);
     }
 
@@ -151,6 +178,8 @@ public class PlayerController3D : MonoBehaviour
             lastMoveDirection = direction.normalized;
         Vector3 horizontal = lastMoveDirection;
 
+        bool wasGroundedBeforeMove = Grounded;
+        float fallSpeedBeforeMove = VerticalSpeed;
         CollisionFlags collision = controller.Move(
             (horizontal * CurrentSpeed + Vector3.up * VerticalSpeed)
             * Time.deltaTime
@@ -160,6 +189,8 @@ public class PlayerController3D : MonoBehaviour
             VerticalSpeed = 0;
 
         Grounded = controller.isGrounded;
+        if (!wasGroundedBeforeMove && Grounded && fallSpeedBeforeMove < -3f)
+            landingImpulse = Mathf.Clamp01(-fallSpeedBeforeMove / 12f);
 
         if (animator != null && animator.runtimeAnimatorController != null)
         {
@@ -173,13 +204,113 @@ public class PlayerController3D : MonoBehaviour
 
     void LateUpdate()
     {
+        UpdateFirstPersonMotion();
+
         if (cameraTarget != null)
             cameraTarget.rotation = Quaternion.Euler(pitch, yaw, 0);
 
         if (firstPersonCamera != null)
+        {
             firstPersonCamera.transform.SetPositionAndRotation(
-                transform.TransformPoint(firstPersonEyeOffset),
+                transform.TransformPoint(firstPersonEyeOffset + headBobOffset),
                 Quaternion.Euler(pitch, yaw, 0));
+        }
+        UpdateScareVision();
+    }
+
+    public void TriggerScareVision()
+    {
+        if (!IsFirstPerson) return;
+        scareVisionTime = 0f;
+    }
+
+    void CreateScareVolume()
+    {
+        scareVolumeObject = new GameObject("Vision_Susto_Runtime") { layer = 0 };
+        scareVolume = scareVolumeObject.AddComponent<Volume>();
+        scareVolume.isGlobal = true;
+        scareVolume.priority = 1000f;
+        scareVolume.weight = 0f;
+
+        scareProfile = ScriptableObject.CreateInstance<VolumeProfile>();
+        scareProfile.name = "Vision_Susto_Runtime_Profile";
+        scareVolume.profile = scareProfile;
+
+        scareDepthOfField = scareProfile.Add<DepthOfField>(true);
+        scareDepthOfField.mode.Override(DepthOfFieldMode.Gaussian);
+        scareDepthOfField.gaussianStart.Override(0f);
+        scareDepthOfField.gaussianEnd.Override(.08f);
+        scareDepthOfField.gaussianMaxRadius.Override(1.5f);
+        scareDepthOfField.highQualitySampling.Override(false);
+
+        scareChromaticAberration = scareProfile.Add<ChromaticAberration>(true);
+        scareChromaticAberration.intensity.Override(.45f);
+        scareFilmGrain = scareProfile.Add<FilmGrain>(true);
+        scareFilmGrain.intensity.Override(.22f);
+        scareVignette = scareProfile.Add<Vignette>(true);
+        scareVignette.intensity.Override(.4f);
+        scareVignette.smoothness.Override(.55f);
+    }
+
+    void UpdateScareVision()
+    {
+        if (scareVolume == null) return;
+        if (!IsFirstPerson || scareVisionTime < 0f)
+        {
+            scareVolume.weight = 0f;
+            return;
+        }
+
+        scareVisionTime += Time.deltaTime;
+        if (scareVisionTime >= scareVisionDuration)
+        {
+            scareVisionTime = -1f;
+            scareVolume.weight = 0f;
+            return;
+        }
+
+        const float rampIn = .045f;
+        const float hold = .34f;
+        float recoveryStart = rampIn + hold;
+        float intensity = scareVisionTime < rampIn
+            ? Mathf.SmoothStep(0f, 1f, scareVisionTime / rampIn)
+            : scareVisionTime < recoveryStart
+                ? 1f
+                : 1f - Mathf.SmoothStep(0f, 1f,
+                    (scareVisionTime - recoveryStart) / (scareVisionDuration - recoveryStart));
+        float weight = intensity * scareVisionStrength;
+        scareVolume.weight = weight >= .02f ? weight : 0f;
+    }
+
+    void UpdateFirstPersonMotion()
+    {
+        Vector3 targetOffset = Vector3.zero;
+
+        if (IsFirstPerson)
+        {
+            bool movingOnGround = Grounded && input.move.sqrMagnitude > .02f
+                && CurrentSpeed > .15f;
+
+            if (movingOnGround)
+            {
+                float speedBlend = Mathf.InverseLerp(moveSpeed, sprintSpeed, CurrentSpeed);
+                bobPhase += Time.deltaTime
+                    * Mathf.Lerp(walkBobFrequency, sprintBobFrequency, speedBlend);
+                float amplitude = Mathf.Lerp(walkBobAmplitude, sprintBobAmplitude, speedBlend);
+                targetOffset.y = Mathf.Sin(bobPhase * 2f) * amplitude;
+                targetOffset.x = Mathf.Cos(bobPhase) * lateralBobAmplitude;
+            }
+
+            targetOffset.y -= landingImpulse * landingDip;
+            landingImpulse *= Mathf.Exp(-landingRecovery * Time.deltaTime);
+        }
+        else
+        {
+            landingImpulse = 0f;
+        }
+
+        float smoothing = 1f - Mathf.Exp(-bobSmoothing * Time.deltaTime);
+        headBobOffset = Vector3.Lerp(headBobOffset, targetOffset, smoothing);
     }
 
     void UpdateLook()
@@ -231,7 +362,14 @@ public class PlayerController3D : MonoBehaviour
 
     void OnDisable()
     {
+        if (scareVolume != null) scareVolume.weight = 0f;
         SetFirstPerson(false);
+    }
+
+    void OnDestroy()
+    {
+        if (scareVolumeObject != null) Destroy(scareVolumeObject);
+        if (scareProfile != null) Destroy(scareProfile);
     }
 
     void OnFootstep(AnimationEvent e)

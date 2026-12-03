@@ -17,11 +17,18 @@ public sealed class WorkshopWatcherEncounter : MonoBehaviour
     [SerializeField] AudioClip rustle;
     [SerializeField] AudioClip tension;
 
+    PlayerController3D playerController;
     float brightness;
     bool restoreFlicker;
     float visibleTime;
     float awayTime;
     float waitingTime;
+
+    void Awake()
+    {
+        if (player != null)
+            playerController = player.GetComponent<PlayerController3D>();
+    }
 
     public void Begin()
     {
@@ -79,6 +86,8 @@ public sealed class WorkshopWatcherEncounter : MonoBehaviour
             if (visibleTime >= .15f)
             {
                 CurrentPhase = Phase.Seen;
+                if (playerController != null)
+                    playerController.TriggerScareVision();
                 if (tensionAudio != null && tension != null) tensionAudio.PlayOneShot(tension);
             }
             else if (waitingTime > 45f) Finish();

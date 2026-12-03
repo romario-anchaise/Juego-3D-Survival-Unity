@@ -23,6 +23,9 @@ public sealed class ClearingEscape : MonoBehaviour
     Camera view;
     Vector3 cover;
     NavMeshPath retreatPath;
+    Vector3 lastPursuitDestination;
+    bool hasPursuitDestination;
+    const float PursuitRepathDistance = .45f;
     float nextDecision, alertTime, lastSeen;
     float watchedSince = -1;
     bool opened;
@@ -158,7 +161,7 @@ public sealed class ClearingEscape : MonoBehaviour
             Face(target, .55f);
             if (Time.time >= alertTime)
             {
-                watcher.SetDestination(target);
+                RequestPursuitPath(target);
                 state = WatchState.Pursuit;
             }
             return;
@@ -170,9 +173,22 @@ public sealed class ClearingEscape : MonoBehaviour
         if (visible)
         {
             lastSeen = Time.time;
-            watcher.SetDestination(target);
+            RequestPursuitPath(target);
         }
         else if (Time.time - lastSeen > 4 && RetreatTo(cover)) state = WatchState.Retreating;
+    }
+
+    void RequestPursuitPath(Vector3 target)
+    {
+        if (watcher.pathPending) return;
+        if (hasPursuitDestination
+            && watcher.pathStatus == NavMeshPathStatus.PathComplete
+            && (target - lastPursuitDestination).sqrMagnitude
+                < PursuitRepathDistance * PursuitRepathDistance)
+            return;
+
+        hasPursuitDestination = watcher.SetDestination(target);
+        if (hasPursuitDestination) lastPursuitDestination = target;
     }
 
     void HideWatcher()
@@ -194,6 +210,7 @@ public sealed class ClearingEscape : MonoBehaviour
 
     void BeginAlert()
     {
+        hasPursuitDestination = false;
         if (watcherVisual != null) watcherVisual.SetActive(true);
         watcher.ResetPath();
         watcher.speed = PursuitSpeed;
